@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maintenance Tablet UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap');
+        body { font-family: 'Sarabun', sans-serif; user-select: none; }
+        .tap-highlight-transparent { -webkit-tap-highlight-color: transparent; }
+        
+        /* Custom scrollbar for tablet feel */
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-900 text-white h-screen flex flex-col overflow-hidden tap-highlight-transparent">
+
+    <!-- Screen: Main Menu -->
+    <div id="screen-menu" class="screen flex flex-col h-full p-6 hidden">
+        <div class="bg-gradient-to-br from-green-800 to-green-950 rounded-[2rem] flex-1 flex flex-col items-center justify-center p-8 shadow-2xl border-2 border-green-700 relative">
+            
+            <div class="absolute top-8 left-8 flex items-center gap-4">
+                <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center border-2 border-slate-600">
+                    <i class="fa-solid fa-user-gear text-3xl text-blue-400"></i>
+                </div>
+                <div>
+                    <p class="text-xl text-green-200">Current Technician</p>
+                    <p class="text-2xl font-bold">EMP-001 (Active)</p>
+                </div>
+            </div>
+
+            <div class="absolute top-8 right-8">
+                <div class="px-6 py-2 bg-slate-800 border-2 border-yellow-600 rounded-full text-yellow-400 text-xl font-bold flex items-center gap-3">
+                    <div class="w-4 h-4 rounded-full bg-yellow-500 animate-pulse"></div>
+                    Under Maintenance
+                </div>
+            </div>
+
+            <!-- Timer -->
+            <div class="flex flex-col items-center mt-16 mb-16">
+                <h2 class="text-3xl text-green-200 mb-4 font-bold tracking-wide">Used Time</h2>
+                <div id="used-time" class="text-8xl md:text-[8rem] font-bold font-mono tracking-widest text-green-400 mb-8 shadow-inner bg-slate-900/60 py-6 px-16 rounded-[2rem] border-4 border-slate-700/50 flex items-center justify-center min-w-[500px]">
+                    00:00:00
+                </div>
+            </div>
+            
+            <!-- Cards (Buttons) -->
+            <div class="grid grid-cols-2 gap-12 w-full max-w-5xl">
+                <button onclick="goTo('screen-work-sheet')" class="flex flex-col items-center justify-center bg-slate-800 hover:bg-slate-700 border-4 border-slate-600 rounded-[2rem] p-12 transition shadow-[0_10px_30px_rgba(0,0,0,0.5)] active:scale-95 active:border-blue-500 group">
+                    <i class="fa-solid fa-clipboard-list text-[6rem] text-blue-400 mb-8 group-hover:scale-110 transition-transform"></i>
+                    <span class="text-4xl font-bold">WORK SHEET</span>
+                </button>
+                <button onclick="goTo('screen-manage-man')" class="flex flex-col items-center justify-center bg-slate-800 hover:bg-slate-700 border-4 border-slate-600 rounded-[2rem] p-12 transition shadow-[0_10px_30px_rgba(0,0,0,0.5)] active:scale-95 active:border-orange-500 group">
+                    <i class="fa-solid fa-users-cog text-[6rem] text-orange-400 mb-8 group-hover:scale-110 transition-transform"></i>
+                    <span class="text-4xl font-bold">MANAGE MAN</span>
+                </button>
+            </div>
+            
+            <div class="mt-auto w-full flex justify-end">
+                <button onclick="showModal('modal-status')" class="bg-green-500 hover:bg-green-600 px-12 py-6 rounded-2xl text-3xl font-bold shadow-[0_10px_20px_rgba(34,197,94,0.3)] active:scale-95 transition-transform flex items-center tracking-wider">
+                    DELIVERY <i class="fa-solid fa-chevron-right ml-4 text-4xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen: Manage Man -->
+    <div id="screen-manage-man" class="screen flex flex-col h-full p-6 hidden">
+        <div class="bg-gradient-to-br from-green-800 to-green-950 rounded-[2rem] flex-1 flex flex-col p-8 shadow-2xl border-2 border-green-700">
+            <h1 class="text-4xl font-bold text-center mb-8 border-b-2 border-green-700 pb-6 text-green-100 flex items-center justify-center gap-4">
+                <i class="fa-solid fa-users-cog"></i> MANAGE MAN
+            </h1>
+            
+            <div class="flex flex-row flex-1 gap-8 min-h-0">
+                <!-- Actions -->
+                <div class="flex flex-col justify-center gap-8">
+                    <button onclick="addMan()" class="bg-green-500 hover:bg-green-600 w-32 h-32 rounded-[2rem] flex items-center justify-center shadow-lg active:scale-95 border-4 border-green-400 transition-all">
+                        <i class="fa-solid fa-plus text-6xl text-white"></i>
+                    </button>
+                    <button onclick="removeMan()" class="bg-red-500 hover:bg-red-600 w-32 h-32 rounded-[2rem] flex items-center justify-center shadow-lg active:scale-95 border-4 border-red-400 transition-all">
+                        <i class="fa-solid fa-minus text-6xl text-white"></i>
+                    </button>
+                </div>
+                
+                <!-- List -->
+                <div class="flex-1 bg-white rounded-[2rem] flex flex-row overflow-hidden text-slate-900 border-4 border-slate-300 shadow-inner">
+                    <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-4 bg-slate-50 relative" id="man-list">
+                        <!-- Employee list items -->
+                        <div class="p-8 bg-white border-2 border-slate-200 shadow-sm rounded-2xl cursor-pointer active:bg-blue-100 flex items-center">
+                            <i class="fa-solid fa-user-wrench text-slate-400 mr-6 text-4xl w-12 text-center"></i> 
+                            <span class="text-3xl font-bold">001 - John Doe (Lead)</span>
+                        </div>
+                        <div class="p-8 bg-blue-50 border-4 border-blue-500 shadow-md rounded-2xl cursor-pointer flex items-center relative transform scale-[1.02]">
+                            <i class="fa-solid fa-user-wrench text-blue-500 mr-6 text-4xl w-12 text-center"></i> 
+                            <span class="text-3xl font-bold text-blue-900">002 - Jane Smith <span class="text-blue-500 font-normal">(Selected)</span></span>
+                            <i class="fa-solid fa-check-circle text-blue-500 absolute right-6 text-4xl"></i>
+                        </div>
+                        <div class="p-8 bg-white border-2 border-slate-200 shadow-sm rounded-2xl cursor-pointer active:bg-blue-100 flex items-center">
+                            <i class="fa-solid fa-user-wrench text-slate-400 mr-6 text-4xl w-12 text-center"></i> 
+                            <span class="text-3xl font-bold text-slate-700">003 - Bob Builder</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Controls -->
+                    <div class="w-36 bg-slate-200 border-l-4 border-slate-300 flex flex-col p-4 gap-4">
+                        <button class="bg-orange-500 hover:bg-orange-600 flex-1 rounded-2xl flex items-center justify-center text-white active:bg-orange-700 active:scale-95 border-b-4 border-orange-700 shadow-sm transition-transform">
+                            <i class="fa-solid fa-chevron-up text-6xl"></i>
+                        </button>
+                        <button class="bg-orange-500 hover:bg-orange-600 flex-1 rounded-2xl flex items-center justify-center text-white active:bg-orange-700 active:scale-95 border-b-4 border-orange-700 shadow-sm transition-transform">
+                            <i class="fa-solid fa-chevron-down text-6xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-8 flex justify-between pt-4">
+                <button onclick="goTo('screen-menu')" class="bg-gradient-to-r from-red-500 to-purple-600 hover:from-red-600 hover:to-purple-700 px-12 py-6 rounded-2xl text-2xl md:text-3xl font-bold shadow-[0_5px_15px_rgba(239,68,68,0.4)] active:scale-95 transition-transform flex items-center tracking-wider">
+                    <i class="fa-solid fa-chevron-left mr-4"></i> BACK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen: Work Sheet -->
+    <div id="screen-work-sheet" class="screen flex flex-col h-full p-6 hidden">
+        <div class="bg-gradient-to-br from-green-800 to-green-950 rounded-[2rem] flex-1 flex flex-col p-8 shadow-2xl border-2 border-green-700">
+            <h1 class="text-4xl font-bold text-center mb-6 border-b-2 border-green-700 pb-4 text-green-100 flex items-center justify-center gap-4">
+                <i class="fa-solid fa-clipboard-list"></i> WORK SHEET
+            </h1>
+            
+            <div class="flex flex-col gap-8 flex-1 overflow-y-auto pr-4 pt-2 pb-8">
+                <!-- Field -->
+                <div class="flex flex-col gap-3">
+                    <label class="text-2xl text-green-300 font-bold ml-4 tracking-wide">JOB TYPE</label>
+                    <div onclick="openSelect('JOB TYPE', ['BM (Breakdown Maintenance)', 'PM (Preventive Maintenance)', 'IM (Installation & Modification)', 'CM (Corrective Maintenance)'])" class="bg-white text-slate-800 rounded-2xl p-8 text-3xl flex justify-between items-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.1)] cursor-pointer active:bg-slate-200 border-4 border-transparent active:border-blue-400 group transition-colors">
+                        <span class="text-slate-400 font-medium" id="val-job-type">Select Job Type...</span>
+                        <div class="bg-slate-100 p-3 rounded-full group-active:bg-blue-100 transition-colors">
+                            <i class="fa-solid fa-hand-pointer text-blue-500 text-3xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Field -->
+                <div class="flex flex-col gap-3">
+                    <label class="text-2xl text-green-300 font-bold ml-4 tracking-wide">PROBLEM CONDITION</label>
+                    <div onclick="openSelect('PROBLEM CONDITION', ['Motor Overheat', 'Sensor Error / Not detecting', 'Belt Broken / Slipped', 'Software / PLC Crash', 'Abnormal Noise / Vibration', 'Other'])" class="bg-white text-slate-800 rounded-2xl p-8 text-3xl flex justify-between items-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.1)] cursor-pointer active:bg-slate-200 border-4 border-transparent active:border-blue-400 group transition-colors">
+                        <span class="text-slate-400 font-medium" id="val-problem-condition">Select Problem Condition...</span>
+                        <div class="bg-slate-100 p-3 rounded-full group-active:bg-blue-100 transition-colors">
+                            <i class="fa-solid fa-hand-pointer text-blue-500 text-3xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Field -->
+                <div class="flex flex-col gap-3">
+                    <label class="text-2xl text-green-300 font-bold ml-4 tracking-wide">INSPECTION METHOD</label>
+                    <div onclick="openSelect('INSPECTION METHOD', ['Visual Check', 'Multimeter Test / Electrical', 'Software Diagnostic (PLC)', 'Listen to Noise / Feel Vibration', 'Other'])" class="bg-white text-slate-800 rounded-2xl p-8 text-3xl flex justify-between items-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.1)] cursor-pointer active:bg-slate-200 border-4 border-transparent active:border-blue-400 group transition-colors">
+                        <span class="text-slate-400 font-medium" id="val-inspection">Select Inspection Method...</span>
+                        <div class="bg-slate-100 p-3 rounded-full group-active:bg-blue-100 transition-colors">
+                            <i class="fa-solid fa-hand-pointer text-blue-500 text-3xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Field -->
+                <div class="flex flex-col gap-3">
+                    <label class="text-2xl text-green-300 font-bold ml-4 tracking-wide">TROUBLESHOOTING / ACTION</label>
+                    <div onclick="openSelect('TROUBLESHOOTING', ['Replaced faulty parts', 'Adjusted mechanical settings', 'Cleaned and lubricated components', 'Reset PLC / Software Config', 'Temporary fix, waiting for spare part'])" class="bg-white text-slate-800 rounded-2xl p-8 text-3xl flex justify-between items-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.1)] cursor-pointer active:bg-slate-200 border-4 border-transparent active:border-blue-400 group transition-colors">
+                        <span class="text-slate-400 font-medium" id="val-action">Select Action...</span>
+                        <div class="bg-slate-100 p-3 rounded-full group-active:bg-blue-100 transition-colors">
+                            <i class="fa-solid fa-hand-pointer text-blue-500 text-3xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-4 flex justify-between pt-6 border-t border-green-700">
+                <button onclick="goTo('screen-menu')" class="bg-gradient-to-r from-red-500 to-purple-600 hover:from-red-600 hover:to-purple-700 px-12 py-6 rounded-2xl text-3xl font-bold shadow-[0_5px_15px_rgba(239,68,68,0.4)] active:scale-95 transition-transform flex items-center tracking-wider">
+                    <i class="fa-solid fa-chevron-left mr-4"></i> BACK
+                </button>
+                <button onclick="goTo('screen-menu')" class="bg-green-500 hover:bg-green-600 px-16 py-6 rounded-2xl text-3xl font-bold shadow-[0_10px_20px_rgba(34,197,94,0.3)] border-b-4 border-green-700 active:border-b-0 active:translate-y-1 transition-all flex items-center tracking-wider">
+                    OK <i class="fa-solid fa-check ml-4 text-4xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Modal: Scan Employee Background Card -->
+    <div id="modal-scan" class="modal fixed inset-0 bg-slate-900/90 flex items-center justify-center z-50 backdrop-blur-md hidden transition-opacity">
+        <div class="bg-white rounded-[2.5rem] p-12 flex flex-col items-center shadow-2xl w-11/12 max-w-3xl border-8 border-slate-200">
+            <div class="w-40 h-40 bg-blue-50 rounded-full flex items-center justify-center mb-10 shadow-inner">
+                <i class="fa-solid fa-id-card-clip text-[5rem] text-blue-500 animate-pulse"></i>
+            </div>
+            <h2 class="text-5xl font-bold text-slate-800 mb-6 tracking-wide">SCAN EMPLOYEE CARD</h2>
+            <p class="text-2xl text-slate-500 mb-10 text-center px-4 leading-relaxed">Please tap your ID card on the tablet reader to accept the task.</p>
+            
+            <input id="scan-input" type="text" class="w-full bg-slate-100 border-4 border-slate-300 rounded-2xl text-center text-5xl py-8 text-slate-900 focus:outline-none focus:border-blue-500 font-mono tracking-[0.2em] shadow-inner mb-10 transition-colors" placeholder="EMP-ID..." autocomplete="off">
+            
+            <div class="flex gap-6 w-full">
+                <!-- Fallback button -->
+                <button onclick="submitScan()" class="flex-1 bg-green-500 text-white rounded-2xl py-6 text-3xl font-bold active:bg-green-600 shadow-[0_5px_15px_rgba(34,197,94,0.4)] active:scale-95 transition-transform">
+                    CONFIRM MANUALLY
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Selection Dropdown (Full Screen for Tablet) -->
+    <div id="modal-select" class="modal hidden fixed inset-0 bg-slate-900 z-50 flex flex-col p-8 md:p-12">
+        <div class="flex justify-between items-center mb-10 pb-6 border-b-2 border-slate-700">
+            <h2 id="select-title" class="text-4xl md:text-5xl font-bold text-green-400 tracking-wide">SELECT OPTION</h2>
+            <button onclick="closeModal('modal-select')" class="bg-slate-800 rounded-2xl w-24 h-24 flex items-center justify-center text-red-500 border-4 border-slate-600 active:scale-95 transition-transform hover:bg-slate-700">
+                <i class="fa-solid fa-xmark text-6xl"></i>
+            </button>
+        </div>
+        
+        <div id="select-options" class="flex-1 overflow-y-auto flex flex-col gap-6 pb-20">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- Modal: Maintenance Status -->
+    <div id="modal-status" class="modal hidden fixed inset-0 bg-slate-900 z-[60] flex flex-col items-center justify-center p-8">
+        <div class="flex flex-col items-center mb-16">
+            <i class="fa-solid fa-circle-question text-9xl text-slate-500 mb-8"></i>
+            <h1 class="text-5xl md:text-[4rem] font-bold text-white text-center leading-[1.3]">การซ่อมแซมเสร็จสมบูรณ์หรือไม่?</h1>
+            <p class="text-4xl font-normal text-slate-400 mt-6">(Is Maintenance Complete?)</p>
+        </div>
+        
+        <div class="flex w-full max-w-6xl px-4 gap-12 h-[450px]">
+            <button onclick="closeModal('modal-status'); goTo('screen-menu')" class="flex-1 bg-red-600 hover:bg-red-500 rounded-[3rem] text-7xl font-bold text-white shadow-[0_0_50px_rgba(220,38,38,0.3)] active:scale-95 transition-all flex flex-col items-center justify-center border-[8px] border-red-400 group">
+                <i class="fa-solid fa-xmark text-[8rem] mb-8 group-active:scale-90 transition-transform"></i>
+                NO
+            </button>
+            <button onclick="closeModal('modal-status'); showModal('modal-scan-close')" class="flex-1 bg-green-500 hover:bg-green-400 rounded-[3rem] text-7xl font-bold text-white shadow-[0_0_50px_rgba(34,197,94,0.3)] active:scale-95 transition-all flex flex-col items-center justify-center border-[8px] border-green-300 group">
+                <i class="fa-solid fa-check text-[8rem] mb-8 group-active:scale-90 transition-transform"></i>
+                YES
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Scan Close Job (Scan Operator) -->
+    <div id="modal-scan-close" class="modal hidden fixed inset-0 bg-slate-900/90 flex items-center justify-center z-[70] backdrop-blur-md">
+        <div class="bg-white rounded-[2.5rem] p-12 flex flex-col items-center shadow-2xl w-11/12 max-w-3xl border-8 border-green-200">
+            <div class="w-40 h-40 bg-green-50 rounded-full flex items-center justify-center mb-10 shadow-inner">
+                <i class="fa-solid fa-qrcode text-[5rem] text-green-500"></i>
+            </div>
+            <h2 class="text-5xl font-bold text-slate-800 mb-6 tracking-wide text-center">SCAN OPERATOR CARD</h2>
+            <p class="text-2xl text-slate-500 mb-10 text-center px-4 leading-relaxed">Production Operator, please scan your card to close the task.</p>
+            
+            <input id="scan-close-input" type="text" class="w-full bg-slate-100 border-4 border-slate-300 rounded-2xl text-center text-5xl py-8 text-slate-900 focus:outline-none focus:border-green-500 font-mono tracking-[0.2em] shadow-inner mb-10 transition-colors" placeholder="OP-ID..." autocomplete="off">
+            
+            <div class="flex gap-6 w-full">
+                <button onclick="closeModal('modal-scan-close'); goTo('screen-menu')" class="flex-[0.6] bg-slate-300 text-slate-800 rounded-2xl py-6 text-2xl font-bold active:bg-slate-400 shadow-md">
+                    CANCEL
+                </button>
+                <button onclick="finishJob()" class="flex-1 bg-green-500 text-white rounded-2xl py-6 text-3xl font-bold active:bg-green-600 shadow-[0_5px_15px_rgba(34,197,94,0.4)] active:scale-95 transition-transform">
+                    CLOSE WORK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
